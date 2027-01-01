@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI订阅账本 · 免费试用版</title>
+<style>
+:root{
+  --paper:#f7f1e3; --card:#fffdf7; --ink:#1d2a26; --muted:#68736d;
+  --teal:#0f766e; --teal-dark:#0b5a54; --yellow:#f2c94c; --yellow-soft:#fdf0c4;
+  --red:#b3402e; --red-soft:#fbe7e1; --green-soft:#e2f0e8; --line:#e3d9c4;
+  --radius:14px; --shadow:0 2px 10px rgba(60,50,20,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  line-height:1.55;font-size:15px}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;border-radius:4px}
+header{background:var(--ink);color:#f7f1e3;padding:26px 20px 22px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{margin:0;font-size:clamp(24px,4vw,36px);letter-spacing:.02em}
+h1 .accent{color:var(--yellow)}
+.free-badge{display:inline-block;vertical-align:middle;margin-left:10px;background:var(--yellow);
+  color:var(--ink);font-size:13px;font-weight:700;padding:2px 12px;border-radius:999px}
+.tagline{margin:6px 0 0;color:#cfd8d2;max-width:760px}
+.privacy{display:inline-block;margin-top:12px;background:rgba(242,201,76,.16);
+  border:1px solid rgba(242,201,76,.55);color:var(--yellow-soft);
+  padding:3px 12px;border-radius:999px;font-size:13px}
+main{padding:20px 0 48px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);padding:8px 14px;transition:background .15s}
+button:hover{background:var(--yellow-soft)}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+button.primary:hover{background:var(--teal-dark)}
+button.danger{color:var(--red)}
+button.small{padding:3px 10px;font-size:13px;border-radius:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:18px}
+.card h2 .hint{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+.quota{font-size:14px;color:var(--muted)}
+.quota strong{color:var(--teal-dark)}
+.quota-bar{height:8px;background:#ece5d2;border-radius:999px;overflow:hidden;min-width:140px;flex:0 1 220px}
+.quota-fill{height:100%;background:var(--teal);border-radius:999px;transition:width .2s}
+.quota-fill.full{background:var(--yellow)}
+.limit-note{display:none;background:var(--yellow-soft);border:1px solid var(--yellow);
+  border-radius:var(--radius);padding:12px 16px;margin-bottom:16px}
+.limit-note.show{display:block}
+.rates{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.rates label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);
+  border-radius:9px;background:#fff;color:var(--ink);width:100%}
+.rates input{width:110px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--teal);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.stat.warn{border-top-color:var(--yellow)} .stat.bad{border-top-color:var(--red)}
+.stat .label{font-size:13px;color:var(--muted)}
+.stat .value{font-size:26px;font-weight:700;margin:2px 0}
+.stat .sub{font-size:13px;color:var(--muted)}
+.soon-list{list-style:none;margin:0;padding:0}
+.soon-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.soon-list li:last-child{border-bottom:none}
+.soon-list .when{font-size:13px;color:var(--muted);white-space:nowrap}
+.soon-list .amt{font-weight:600;white-space:nowrap}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-off{background:#eceae2;color:var(--muted)}
+.b-trial{background:#e6eef7;color:#2b4d75}
+.b-full{background:var(--yellow-soft);color:#7a5b00}
+form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+form label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+form .wide{grid-column:span 2}
+@media(max-width:560px){form .wide{grid-column:span 1}}
+.check-row{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);padding-top:22px}
+.check-row input{width:auto}
+.form-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+td .note{font-size:12px;color:var(--muted)}
+.empty{padding:34px 16px;text-align:center;color:var(--muted)}
+.empty .big{font-size:34px;display:block;margin-bottom:8px}
+.search-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.search-row input{flex:1;min-width:180px;width:auto}
+.search-row select{width:auto}
+.diff-table{min-width:0}
+.diff-table td:first-child{font-weight:600}
+.yes{color:var(--teal-dark);font-weight:600}
+.no{color:var(--muted)}
+.purchase{margin-top:14px;background:var(--yellow-soft);border:1px dashed var(--yellow);
+  border-radius:10px;padding:12px 16px;font-size:15px}
+footer{color:var(--muted);font-size:13px;padding:0 0 36px}
+@media(max-width:560px){
+  .stat .value{font-size:22px}
+  .soon-list li{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>AI订阅<span class="accent">账本</span><span class="free-badge">免费试用版</span></h1>
+    <p class="tagline">先免费记起来：最多记录 5 个订阅，看看每月到底花多少、哪笔快续费了。需要更多名额和进阶功能时，再考虑完整版。</p>
+    <span class="privacy">🔒 离线运行 · 数据只存在你这台设备的浏览器里，不上传任何服务器</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar" role="toolbar" aria-label="数据操作">
+    <button type="button" id="btn-sample">载入示例数据（3 笔）</button>
+    <button type="button" id="btn-clear" class="danger">清空全部数据</button>
+    <span class="quota" id="quota-text" aria-live="polite"></span>
+    <span class="quota-bar" aria-hidden="true"><span class="quota-fill" id="quota-fill" style="display:block;width:0%"></span></span>
+  </div>
+
+  <div class="limit-note" id="limit-note" role="status">
+    <strong>免费试用版已记满 5 个订阅。</strong>
+    你可以继续编辑或删除已有记录；想记录更多订阅、或使用砍单结论、12 个月现金流图、CSV 导入/导出、日历提醒等功能，需要完整版。详见下方「免费版 vs 完整版」对照。
+  </div>
+
+  <section class="card" aria-labelledby="rates-title">
+    <h2 id="rates-title">汇率<span class="hint">1 单位外币 = 多少人民币，可按当日牌价修改，会自动保存</span></h2>
+    <div class="rates">
+      <label>美元 USD<input type="number" id="rate-USD" step="0.01" min="0" inputmode="decimal"></label>
+      <label>欧元 EUR<input type="number" id="rate-EUR" step="0.01" min="0" inputmode="decimal"></label>
+      <label>日元 JPY<input type="number" id="rate-JPY" step="0.001" min="0" inputmode="decimal"></label>
+      <span style="color:var(--muted);font-size:13px">人民币 CNY 固定为 1。汇率只影响换算展示，不改变你录入的原价。</span>
+    </div>
+  </section>
+
+  <section class="grid-cards" id="dashboard" aria-label="订阅总览"></section>
+
+  <section class="card" aria-labelledby="soon-title">
+    <h2 id="soon-title">未来 30 天要扣的钱<span class="hint">按你填的下次续费/到期日统计</span></h2>
+    <div id="soon-box"></div>
+  </section>
+
+  <section class="card" aria-labelledby="form-title">
+    <h2 id="form-title">添加订阅</h2>
+    <form id="sub-form">
+      <div class="fields">
+        <label>名称 *<input id="f-name" required maxlength="60" placeholder="如：某 AI 对话会员"></label>
+        <label>分类
+          <select id="f-category">
+            <option>AI 对话</option><option>AI 编程</option><option>AI 绘图/视频</option>
+            <option>AI 办公/写作</option><option>云存储</option><option>效率工具</option>
+            <option>影音娱乐</option><option>其他</option>
+          </select></label>
+        <label>套餐<input id="f-plan" maxlength="40" placeholder="如：Plus / Pro / 年付版"></label>
+        <label>价格 *<input id="f-price" type="number" required min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+        <label>币种
+          <select id="f-currency">
+            <option value="CNY">人民币 CNY</option><option value="USD">美元 USD</option>
+            <option value="EUR">欧元 EUR</option><option value="JPY">日元 JPY</option>
+          </select></label>
+        <label>周期
+          <select id="f-cycle">
+            <option value="monthly">每月</option><option value="quarterly">每季</option>
+            <option value="semiannual">每半年</option><option value="annual">每年</option>
+            <option value="trial">一次性试用</option>
+          </select></label>
+        <label>下次续费/到期日 *<input id="f-next" type="date" required></label>
+        <label>状态
+          <select id="f-status">
+            <option value="active">使用中</option><option value="trial">试用中</option>
+            <option value="paused">已暂停</option><option value="cancelled">已取消</option>
+          </select></label>
+        <label class="check-row"><input type="checkbox" id="f-auto" checked> 自动续费已开启</label>
+        <label class="wide">备注<input id="f-notes" maxlength="120" placeholder="如：和同事拼车 / 续费前先关自动续费"></label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="primary" id="btn-submit">添加这一笔</button>
+        <button type="button" id="btn-cancel-edit" hidden>取消编辑</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="list-title">
+    <h2 id="list-title">订阅清单<span class="hint" id="list-count"></span></h2>
+    <div class="search-row">
+      <input type="search" id="search" placeholder="搜索名称、分类、套餐或备注…" aria-label="搜索订阅">
+      <select id="filter-status" aria-label="按状态筛选">
+        <option value="">全部状态</option>
+        <option value="active">使用中</option><option value="trial">试用中</option>
+        <option value="paused">已暂停</option><option value="cancelled">已取消</option>
+      </select>
+      <select id="sort-by" aria-label="排序方式">
+        <option value="next">按下次续费日</option>
+        <option value="monthly-desc">按月均成本（高→低）</option>
+        <option value="name">按名称</option>
+      </select>
+    </div>
+    <div id="list-box"></div>
+  </section>
+
+  <section class="card" aria-labelledby="diff-title">
+    <h2 id="diff-title">免费版 vs 完整版</h2>
+    <p style="margin:0 0 12px;color:var(--muted)">
+      这是免费试用版，功能有意做了限制。下面这张表把差异说清楚，你可以先用免费版确认合不合用，再决定要不要完整版。
+    </p>
+    <div class="table-scroll">
+      <table class="diff-table">
+        <thead><tr><th>功能</th><th>免费试用版（本页）</th><th>完整版</th></tr></thead>
+        <tbody>
+          <tr><td>可记录的订阅数量</td><td>最多 5 个</td><td class="yes">不限数量</td></tr>
+          <tr><td>增 / 删 / 改订阅，搜索与排序</td><td class="yes">✓ 包含</td><td class="yes">✓ 包含</td></tr>
+          <tr><td>月均成本与年化跑道（多币种换算）</td><td class="yes">✓ 包含</td><td class="yes">✓ 包含</td></tr>
+          <tr><td>未来到期列表，7 天 / 30 天续费金额</td><td class="yes">✓ 包含</td><td class="yes">✓ 包含</td></tr>
+          <tr><td>离线单文件，数据只存本机浏览器</td><td class="yes">✓ 包含</td><td class="yes">✓ 包含</td></tr>
+          <tr><td>「保留 / 复核 / 考虑取消」砍单结论与可省金额</td>
+            <td class="no">— 不含 <span class="badge b-full">完整版功能</span></td><td class="yes">✓ 包含</td></tr>
+          <tr><td>未来 12 个月续费现金流图</td>
+            <td class="no">— 不含 <span class="badge b-full">完整版功能</span></td><td class="yes">✓ 包含</td></tr>
+          <tr><td>CSV 导出备份 / 导入</td>
+            <td class="no">— 不含 <span class="badge b-full">完整版功能</span></td><td class="yes">✓ 包含</td></tr>
+          <tr><td>日历提醒导出（.ics，提前 7 天 / 1 天）</td>
+            <td class="no">— 不含 <span class="badge b-full">完整版功能</span></td><td class="yes">✓ 包含</td></tr>
+          <tr><td>打印审计报告</td>
+            <td class="no">— 不含 <span class="badge b-full">完整版功能</span></td><td class="yes">✓ 包含</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="purchase">完整版购买链接：https://afdian.com/item/650618c005d611f2894f525400c8052f</p>
+    <p style="margin:10px 0 0;color:var(--muted);font-size:13px">
+      说明：免费版与完整版的数据互不互通（浏览器里分开存放），升级到完整版后需要重新录入，或在完整版里用 CSV 导入你另行整理的数据。
+      换浏览器或清缓存会清掉本机数据，免费版没有导出备份功能，请留意。
+    </p>
+  </section>
+</main>
+
+<footer class="wrap">
+  AI订阅账本 · 免费试用版（离线单文件，最多 5 个订阅）。金额换算仅供个人复盘参考，不是财务建议。
+</footer>
+
+<script>
+"use strict";
+/* ==LOGIC START== */
+const MAX_SUBS = 5;
+const CYCLE_MONTHS = {monthly:1, quarterly:3, semiannual:6, annual:12, trial:0};
+const CYCLE_LABEL = {monthly:"每月", quarterly:"每季", semiannual:"每半年", annual:"每年", trial:"一次性试用"};
+const STATUS_LABEL = {active:"使用中", trial:"试用中", paused:"已暂停", cancelled:"已取消"};
+
+function canAdd(currentCount){ return currentCount < MAX_SUBS; }
+function remainingSlots(currentCount){ return Math.max(0, MAX_SUBS - currentCount); }
+
+function parseDate(s){
+  if(!s) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if(!m) return null;
+  return new Date(+m[1], +m[2]-1, +m[3], 12, 0, 0);
+}
+function toISODate(d){
+  const p = n => String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function daysUntil(dateStr, today){
+  const d = parseDate(dateStr); if(!d) return null;
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+  return Math.round((d - t) / 86400000);
+}
+function priceCNY(sub, rates){
+  const r = sub.currency === "CNY" ? 1 : (rates[sub.currency] || 0);
+  return (Number(sub.price) || 0) * r;
+}
+function monthlyCNY(sub, rates){
+  const months = CYCLE_MONTHS[sub.cycle];
+  if(!months) return priceCNY(sub, rates); // 一次性试用：按当月一次性成本计
+  return priceCNY(sub, rates) / months;
+}
+function annualCNY(sub, rates){
+  if(sub.cycle === "trial") return 0; // 试用不计入年化跑道
+  return monthlyCNY(sub, rates) * 12;
+}
+function summarize(subs, rates, today){
+  const active = subs.filter(s => s.status === "active");
+  const trials = subs.filter(s => s.status === "trial");
+  const monthly = active.reduce((a,s)=>a+monthlyCNY(s,rates),0);
+  const annual = active.reduce((a,s)=>a+annualCNY(s,rates),0);
+  const dueIn = days => subs
+    .filter(s => s.status === "active" || s.status === "trial")
+    .map(s => ({sub:s, days:daysUntil(s.nextDate, today)}))
+    .filter(x => x.days !== null && x.days >= 0 && x.days <= days)
+    .sort((a,b)=>a.days-b.days);
+  const due7 = dueIn(7), due30 = dueIn(30);
+  const sumDue = list => list.reduce((a,x)=>a+priceCNY(x.sub,rates),0);
+  return {monthly, annual, due7, due30, due7Sum:sumDue(due7), due30Sum:sumDue(due30),
+          trials, activeCount:active.length};
+}
+/* ==LOGIC END== */
+
+// 与完整版不同的 storage key，互不冲突、互不读取
+const LS_SUBS = "ai-ledger-free-subs-v1", LS_RATES = "ai-ledger-free-rates-v1";
+const DEFAULT_RATES = {USD:7.20, EUR:7.80, JPY:0.048};
+let subs = load(LS_SUBS, []);
+let rates = Object.assign({}, DEFAULT_RATES, load(LS_RATES, {}));
+let editingId = null;
+
+function load(key, fallback){
+  try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(){
+  try{
+    localStorage.setItem(LS_SUBS, JSON.stringify(subs));
+    localStorage.setItem(LS_RATES, JSON.stringify(rates));
+  }catch(e){ alert("浏览器未能保存数据（可能是隐私模式），刷新后记录可能会丢失。"); }
+}
+const $ = id => document.getElementById(id);
+const fmt = n => "¥" + (Math.round(n*100)/100).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0 = n => "¥" + Math.round(n).toLocaleString("zh-CN");
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function offsetDate(days){ const d = new Date(); d.setDate(d.getDate()+days); return toISODate(d); }
+
+function sampleData(){
+  return [
+    {id:uid(),name:"示例·AI 对话会员",category:"AI 对话",plan:"Plus 月付",price:20,currency:"USD",cycle:"monthly",nextDate:offsetDate(5),autoRenew:true,status:"active",notes:"示例数据，可删除"},
+    {id:uid(),name:"示例·AI 绘图工具",category:"AI 绘图/视频",plan:"标准版年付",price:1152,currency:"CNY",cycle:"annual",nextDate:offsetDate(24),autoRenew:true,status:"active",notes:"续费前想清楚还要不要"},
+    {id:uid(),name:"示例·AI 视频生成",category:"AI 绘图/视频",plan:"7 天试用",price:0,currency:"CNY",cycle:"trial",nextDate:offsetDate(3),autoRenew:true,status:"trial",notes:"试用结束会自动转付费的话记得关"}
+  ];
+}
+
+function limitMessage(){
+  return "免费试用版最多记录 " + MAX_SUBS + " 个订阅，你已经记满了。\n" +
+    "可以先删除一笔不用的再添加，或者考虑完整版（不限数量，还带砍单结论、12 个月现金流图、CSV 导入/导出和日历提醒）。\n" +
+    "购买方式见页面下方「免费版 vs 完整版」一节。";
+}
+
+function render(){
+  const today = new Date();
+  const s = summarize(subs, rates, today);
+  const trialSoon = s.trials
+    .map(t=>({sub:t,days:daysUntil(t.nextDate,today)}))
+    .filter(x=>x.days!==null && x.days>=0).sort((a,b)=>a.days-b.days);
+
+  $("quota-text").innerHTML = "已记录 <strong>" + subs.length + " / " + MAX_SUBS + "</strong> 个订阅" +
+    (canAdd(subs.length) ? "，还能再加 " + remainingSlots(subs.length) + " 个" : "，已达免费版上限");
+  const fill = $("quota-fill");
+  fill.style.width = Math.min(100, subs.length / MAX_SUBS * 100) + "%";
+  fill.className = "quota-fill" + (canAdd(subs.length) ? "" : " full");
+  $("limit-note").className = "limit-note" + (canAdd(subs.length) ? "" : " show");
+
+  $("dashboard").innerHTML = [
+    ["月均成本（使用中）", fmt(s.monthly), s.activeCount+" 个使用中的订阅", ""],
+    ["年化跑道", fmt0(s.annual), "按现在的订阅组合跑满一年", ""],
+    ["未来 7 天续费", fmt(s.due7Sum), s.due7.length+" 笔到期", s.due7.length?"warn":""],
+    ["未来 30 天续费", fmt(s.due30Sum), s.due30.length+" 笔到期", s.due30.length?"warn":""],
+    ["试用即将到期", trialSoon.length+" 个", trialSoon.length?("最近："+trialSoon[0].sub.name+"，"+trialSoon[0].days+" 天后"):"没有试用在跑", trialSoon.length?"warn":""]
+  ].map(([label,value,sub,cls]) =>
+    '<div class="stat '+cls+'"><div class="label">'+label+'</div><div class="value">'+esc(value)+
+    '</div><div class="sub">'+esc(sub)+"</div></div>").join("");
+
+  if(!s.due30.length){
+    $("soon-box").innerHTML = '<div class="empty"><span class="big">🍵</span>未来 30 天没有要扣的钱，或者你还没录入订阅。</div>';
+  }else{
+    $("soon-box").innerHTML = '<ul class="soon-list">' + s.due30.map(x =>
+      "<li><span>"+esc(x.sub.name)+
+      (x.sub.status==="trial"?' <span class="badge b-trial">试用到期</span>':"")+
+      (x.sub.autoRenew?"":' <span class="badge b-off">未开自动续费</span>')+
+      '<br><span class="when">'+esc(x.sub.nextDate)+" · "+
+      (x.days===0?"就是今天":x.days+" 天后")+"</span></span>"+
+      '<span class="amt">'+fmt(priceCNY(x.sub,rates))+"</span></li>").join("") + "</ul>" +
+      '<p style="margin:10px 0 0;color:var(--muted);font-size:13px">未来 7 天合计 ' + fmt(s.due7Sum) +
+      "，未来 30 天合计 " + fmt(s.due30Sum) + "。</p>";
+  }
+
+  renderList(today);
+}
+
+function visibleSubs(){
+  const q = $("search").value.trim().toLowerCase();
+  const fs = $("filter-status").value;
+  let list = subs.filter(s =>
+    (!q || [s.name,s.category,s.plan,s.notes].join(" ").toLowerCase().includes(q)) &&
+    (!fs || s.status === fs));
+  const by = $("sort-by").value;
+  list.sort((a,b)=>{
+    if(by==="monthly-desc") return monthlyCNY(b,rates)-monthlyCNY(a,rates);
+    if(by==="name") return a.name.localeCompare(b.name,"zh-CN");
+    return String(a.nextDate).localeCompare(String(b.nextDate));
+  });
+  return list;
+}
+
+function renderList(today){
+  const list = visibleSubs();
+  $("list-count").textContent = subs.length
+    ? ("共 "+subs.length+" 笔（免费版上限 "+MAX_SUBS+" 笔），当前显示 "+list.length+" 笔") : "";
+  if(!subs.length){
+    $("list-box").innerHTML = '<div class="empty"><span class="big">🧾</span>账本还是空的。<br>在上面添加你的第一个订阅，或者点「载入示例数据」先看看效果。</div>';
+    return;
+  }
+  if(!list.length){
+    $("list-box").innerHTML = '<div class="empty">没有符合搜索/筛选条件的订阅，换个关键词试试。</div>';
+    return;
+  }
+  const rows = list.map(s=>{
+    const d = daysUntil(s.nextDate, today);
+    const dueText = d===null ? "—" : d<0 ? ("已过期 "+(-d)+" 天") : d===0 ? "今天" : (d+" 天后");
+    return "<tr><td><strong>"+esc(s.name)+"</strong>"+
+      (s.status==="trial"?' <span class="badge b-trial">试用</span>':"")+
+      '<br><span class="note">'+esc(s.category)+(s.plan?" · "+esc(s.plan):"")+
+      (s.notes?"<br>"+esc(s.notes):"")+"</span></td>"+
+      '<td class="num">'+esc(s.price)+" "+esc(s.currency)+"<br><span class=\"note\">"+CYCLE_LABEL[s.cycle]+"</span></td>"+
+      '<td class="num">'+fmt(monthlyCNY(s,rates))+"</td>"+
+      '<td class="num">'+(s.cycle==="trial"?"—":fmt0(annualCNY(s,rates)))+"</td>"+
+      "<td>"+esc(s.nextDate)+'<br><span class="note">'+dueText+(s.autoRenew?" · 自动续费":" · 手动续费")+"</span></td>"+
+      "<td>"+STATUS_LABEL[s.status]+"</td>"+
+      '<td style="white-space:nowrap"><button type="button" class="small" data-edit="'+s.id+'">编辑</button> '+
+      '<button type="button" class="small danger" data-del="'+s.id+'">删除</button></td></tr>';
+  }).join("");
+  $("list-box").innerHTML = '<div class="table-scroll"><table><thead><tr>'+
+    "<th>订阅</th><th class=\"num\">价格</th><th class=\"num\">月均(¥)</th><th class=\"num\">年成本(¥)</th>"+
+    "<th>下次续费</th><th>状态</th><th>操作</th>"+
+    "</tr></thead><tbody>"+rows+"</tbody></table></div>";
+  $("list-box").querySelectorAll("[data-edit]").forEach(b =>
+    b.addEventListener("click", ()=>startEdit(b.dataset.edit)));
+  $("list-box").querySelectorAll("[data-del]").forEach(b =>
+    b.addEventListener("click", ()=>{
+      const s = subs.find(x=>x.id===b.dataset.del);
+      if(s && confirm("删除「"+s.name+"」？此操作不可恢复。")){
+        subs = subs.filter(x=>x.id!==s.id);
+        if(editingId===s.id) cancelEdit();
+        save(); render();
+      }
+    }));
+}
+
+/* 表单 */
+function readForm(){
+  return {
+    name:$("f-name").value.trim(), category:$("f-category").value,
+    plan:$("f-plan").value.trim(), price:Number($("f-price").value),
+    currency:$("f-currency").value, cycle:$("f-cycle").value,
+    nextDate:$("f-next").value, status:$("f-status").value,
+    autoRenew:$("f-auto").checked, notes:$("f-notes").value.trim()
+  };
+}
+function startEdit(id){
+  const s = subs.find(x=>x.id===id); if(!s) return;
+  editingId = id;
+  $("f-name").value=s.name; $("f-category").value=s.category; $("f-plan").value=s.plan||"";
+  $("f-price").value=s.price; $("f-currency").value=s.currency; $("f-cycle").value=s.cycle;
+  $("f-next").value=s.nextDate; $("f-status").value=s.status;
+  $("f-auto").checked=!!s.autoRenew; $("f-notes").value=s.notes||"";
+  $("form-title").textContent="编辑订阅："+s.name;
+  $("btn-submit").textContent="保存修改";
+  $("btn-cancel-edit").hidden=false;
+  $("f-name").focus();
+  document.querySelector("#form-title").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function cancelEdit(){
+  editingId=null;
+  $("sub-form").reset(); $("f-auto").checked=true;
+  $("form-title").textContent="添加订阅";
+  $("btn-submit").textContent="添加这一笔";
+  $("btn-cancel-edit").hidden=true;
+}
+$("sub-form").addEventListener("submit", e=>{
+  e.preventDefault();
+  const data = readForm();
+  if(!data.name || !(data.price>=0) || !parseDate(data.nextDate)){
+    alert("请填好名称、价格（不小于 0）和下次续费日期。"); return;
+  }
+  if(editingId){
+    // 编辑已有记录不受 5 条上限影响
+    subs = subs.map(s=>s.id===editingId ? Object.assign({},s,data) : s);
+  }else{
+    if(!canAdd(subs.length)){ alert(limitMessage()); return; }
+    subs.push(Object.assign({id:uid()}, data));
+  }
+  save(); cancelEdit(); render();
+});
+$("btn-cancel-edit").addEventListener("click", cancelEdit);
+
+/* 汇率 */
+for(const cur of ["USD","EUR","JPY"]){
+  const el = $("rate-"+cur);
+  el.value = rates[cur];
+  el.addEventListener("input", ()=>{
+    const v = Number(el.value);
+    if(v>0){ rates[cur]=v; save(); render(); }
+  });
+}
+
+/* 工具栏 */
+$("btn-sample").addEventListener("click", ()=>{
+  const room = remainingSlots(subs.length);
+  if(room <= 0){ alert(limitMessage()); return; }
+  const samples = sampleData().slice(0, room);
+  if(subs.length && !confirm("载入 "+samples.length+" 笔带「示例·」前缀的记录（免费版上限 "+MAX_SUBS+" 笔），继续吗？")) return;
+  subs = subs.concat(samples); save(); render();
+  if(samples.length < 3){
+    alert("免费版只剩 "+room+" 个名额，已载入 "+samples.length+" 笔示例。");
+  }
+});
+$("btn-clear").addEventListener("click", ()=>{
+  if(!subs.length){ alert("账本已经是空的。"); return; }
+  if(confirm("清空全部 "+subs.length+" 笔订阅？免费版没有导出备份功能，此操作不可恢复。")){
+    subs=[]; cancelEdit(); save(); render();
+  }
+});
+["search","filter-status","sort-by"].forEach(id =>
+  $(id).addEventListener("input", render));
+
+render();
+</script>
+</body>
+</html>
